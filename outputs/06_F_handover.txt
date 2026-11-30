@@ -1,0 +1,47 @@
+STEP 6F — 交接说明（换个人接手，先看哪几份）
+
+按这个顺序读：
+
+1. 00_A_decision_scope.txt — 只回答哪个决策？边界在哪？
+2. 05_K_findings.txt       — 结论是什么？怎么来的？四节对应四个追问
+3. 05_F_top3.csv           — 三个单元和动作方向
+4. 06_A_one_page_summary.txt — 一页版，给没时间的人看
+
+要复算数字：
+
+  python 脚本顺序（D:/Python312/python.exe）：
+    src/03_A_build_db.py          建库导入（MySQL 8.4，root）
+    src/03_B_views.sql            建视图（命令行 < 导入）
+    src/03_C_export_and_check.py  SQL vs pandas 核对
+    src/04_A_checks.sql           断言校验
+    src/04_B_change_impact.sql    变更影响试算
+    src/05_A_units.sql            单元定义（参考）
+    src/05_B_export_and_top3.py   Top3 + 结果数字 + 距离交叉验证
+    src/06_weekly_report.sql      周报查询
+
+口径要改时：
+
+  - 改 02_A_metric_definitions.txt，升版本号、填 change_log
+  - 改 03_B_views.sql 对应视图
+  - 重建物化表（本项目未做物化，见 03_C_pipeline_design.txt）
+  - 跑 04_A_checks.sql，全 OK 才继续
+  - 跑 04_B_change_impact.sql 看会动到哪几张表、哪个单元
+  - 更新 04_G_change_log.txt：谁提的、改了什么、影响范围、批没批
+  - 通知下游：周报 SQL 的阈值可能要跟着改
+
+各文件职责：
+
+  02_A  口径契约（唯一定义来源，数字改这里）
+  03_B  视图层（口径的 SQL 实现）
+  03_C  增量/幂等/物化设计（只写不实现）
+  04_D  校验结果（11 项 OK）
+  04_G  变更记录（含一次否决：按时间戳比延误）
+  05_E  全部单元清单（47 行）
+  05_G  结果数字（16.14% 主数字）
+  05_H  距离交叉验证
+  06_weekly_report.sql  周报（src/ 下，还能跑的查询）
+  06_C  告警阈值（设计）
+  06_D  复盘设计（设计）
+  06_E  局限页
+
+一个原则：口径只在 02_A 定义、在 03_B 实现，别在任何脚本里另写。

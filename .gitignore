@@ -1,0 +1,11 @@
+# Never commit credentials
+.env.json
+
+# Local data and generated outputs
+data/*
+!data/.gitkeep
+output_local/
+
+# Python
+__pycache__/
+*.pyc
