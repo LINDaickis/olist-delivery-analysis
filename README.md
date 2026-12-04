@@ -1,3 +1,84 @@
+# Olist Delivery Low Ratings: Priority List
+
+[中文版见下方](#中文版)
+
+[![View dashboard](https://img.shields.io/badge/dashboard-view%20online-2563eb)](https://olist-delivery-dashboard.app.workbuddy.host/?sharecode=Z3E5TXT7CZ&lang=en)
+
+Which delivery problems are worth fixing first, in a public e-commerce dataset? This project turns the answer into assignable units of **customer state × fulfillment stage**.
+
+This is an independent rebuild: all nine source CSVs were loaded into SQL, detail tables were aggregated to order level before joining, and every number can be recomputed from the views. The interactive dashboard is [online here](https://olist-delivery-dashboard.app.workbuddy.host/?sharecode=Z3E5TXT7CZ&lang=en).
+
+## Key findings
+
+- Delayed orders are under one tenth of all orders but account for about one third of low ratings — the strongest separator among the candidate dimensions.
+- Splitting delayed orders into state × stage units and ranking by low-rating count, the top three units cover 16.14% of all low ratings after de-duplication.
+- The result lands on three assignable units: RJ shipping, SP shipping, and SP seller preparation.
+
+## Repository layout
+
+```
+sql/        views, data checks, impact checks, unit breakdown, monthly report
+scripts/    database build, export, checks, prototype diagnostics
+outputs/    key documents: metric definitions, findings, monitoring, limitations
+data/       raw data directory (no data files committed; download separately)
+```
+
+Key documents in `outputs/`:
+
+- `02_A_metric_definitions.txt` — definitions of delay, low rating and unit
+- `05_K_findings.txt` — analysis findings
+- `06_A_one_page_summary.txt` — one-page summary
+- `06_C_monitoring.txt` — monitoring metrics and thresholds
+- `06_E_limitations.txt` — boundaries of the conclusions
+
+## Reproduce
+
+### 1. Get the data
+
+Download nine CSVs from [Kaggle Olist Brazilian E-Commerce](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce), unzip and place them in `data/`.
+
+### 2. Configure the environment
+
+Python 3, MySQL 8, `pandas` and `pymysql` are required.
+
+The scripts read database settings from environment variables (**no password is stored in this repository**):
+
+```bash
+export OLIST_DB_PASSWORD=your_password     # on Windows use set or PowerShell $env:
+export OLIST_DB_USER=root                  # optional, default root
+export OLIST_DB_HOST=127.0.0.1             # optional
+export OLIST_DB_PORT=3306                  # optional
+export OLIST_DB_NAME=olist_independent     # optional
+export OLIST_MYSQL=mysql                   # optional, path to mysql.exe
+```
+
+Alternatively, place a `.env.json` in the repository root with the same keys (already in .gitignore).
+
+### 3. Run in order
+
+| Step | File | Purpose |
+|---|---|---|
+| Build database | `scripts/03_A_build_db.py` | Read CSVs from `data/`, create tables |
+| Create views | `sql/03_B_views.sql` | Build order-level analysis views |
+| Export & check | `scripts/03_C_export_and_check.py` | Export intermediate tables |
+| Data checks | `sql/04_A_checks.sql` / `scripts/04_C_run_checks.py` | Row counts, keys, core metrics |
+| Definition impact | `sql/04_B_change_impact.sql` | Whether conclusions hold under another definition |
+| Unit breakdown | `sql/05_A_units.sql` | Split into state × stage units |
+| Export top three | `scripts/05_B_export_and_top3.py` | Export unit list and top three |
+| Monthly report | `sql/06_weekly_report.sql` | Monthly summary and monitoring thresholds |
+
+`999_*.py` are early prototypes and diagnostics, not part of the main flow, kept for traceability. Generated intermediate tables go to `output_local/` (in .gitignore), so the repository stays clean.
+
+## Notes
+
+- Public dataset, not a real business setting: no real stakeholder and no budget constraint.
+- Observational data: the findings are strong associations, not causal effects.
+- Only orders with reviews enter the sample; unreviewed orders are excluded.
+
+---
+
+<a id="中文版"></a>
+
 # Olist 配送差评：优先改进清单
 
 从 Olist 巴西电商公开数据中，找出值得优先处理的配送问题，并落到可指派的「客户州 × 环节」单元上。
